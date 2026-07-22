@@ -1,0 +1,18 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY pyproject.toml .
+RUN pip install --no-cache-dir fastapi uvicorn[standard] sentence-transformers numpy prometheus-client prometheus-fastapi-instrumentator pydantic pydantic-settings structlog python-dotenv
+
+COPY embed/ ./embed/
+COPY config.py .
+
+ENV EMBED_MODEL=all-MiniLM-L6-v2
+
+EXPOSE 8001
+CMD ["uvicorn", "embed.embedder:app", "--host", "0.0.0.0", "--port", "8001"]

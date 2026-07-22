@@ -1,0 +1,146 @@
+{
+  "__inputs": [],
+  "__requires": [
+    {"type": "grafana", "id": "grafana", "name": "Grafana", "version": "10.0.0"},
+    {"type": "datasource", "id": "prometheus", "name": "Prometheus", "version": "1.0.0"}
+  ],
+  "annotations": {
+    "list": [
+      {
+        "datasource": "Prometheus",
+        "enable": true,
+        "expr": "changes(healthrag_eval_recall_at_5[10m]) > 0",
+        "hide": false,
+        "iconColor": "blue",
+        "name": "Index Rebuild",
+        "step": "60s",
+        "titleFormat": "Index Rebuilt"
+      }
+    ]
+  },
+  "description": "HealthRAG retrieval quality — recall@5, MRR, nDCG over index versions with regression alerts",
+  "editable": true,
+  "id": null,
+  "panels": [
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "red", "value": null},
+              {"color": "yellow", "value": 0.3},
+              {"color": "green", "value": 0.5}
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+      "id": 1,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "background"},
+      "targets": [
+        {
+          "expr": "healthrag_eval_recall_at_5",
+          "legendFormat": "recall@5",
+          "refId": "A"
+        }
+      ],
+      "title": "Current recall@5",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {"unit": "percentunit"}, "overrides": []},
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "id": 2,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "targets": [
+        {
+          "expr": "healthrag_eval_mrr",
+          "legendFormat": "MRR",
+          "refId": "A"
+        }
+      ],
+      "title": "Mean Reciprocal Rank",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {"unit": "percentunit"}, "overrides": []},
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "id": 3,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "targets": [
+        {
+          "expr": "healthrag_eval_ndcg_at_10",
+          "legendFormat": "nDCG@10",
+          "refId": "A"
+        }
+      ],
+      "title": "nDCG@10",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {"unit": "bool", "thresholds": {"steps": [{"color": "green", "value": 1}, {"color": "red", "value": 0}]}},
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+      "id": 4,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "background"},
+      "targets": [
+        {
+          "expr": "healthrag_eval_gate_passed",
+          "legendFormat": "Gate Passed",
+          "refId": "A"
+        }
+      ],
+      "title": "Last Eval Gate",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {"unit": "percentunit", "color": {"mode": "palette-classic"}},
+        "overrides": []
+      },
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 4},
+      "id": 5,
+      "targets": [
+        {
+          "expr": "healthrag_eval_recall_at_5",
+          "legendFormat": "recall@5",
+          "refId": "A"
+        },
+        {
+          "expr": "healthrag_eval_recall_at_10",
+          "legendFormat": "recall@10",
+          "refId": "B"
+        },
+        {
+          "expr": "healthrag_eval_mrr",
+          "legendFormat": "MRR",
+          "refId": "C"
+        },
+        {
+          "expr": "healthrag_eval_ndcg_at_10",
+          "legendFormat": "nDCG@10",
+          "refId": "D"
+        }
+      ],
+      "title": "Retrieval Quality Over Time",
+      "type": "timeseries"
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["healthrag", "quality", "eval"],
+  "time": {"from": "now-7d", "to": "now"},
+  "timezone": "browser",
+  "title": "HealthRAG — Retrieval Quality",
+  "uid": "healthrag-quality",
+  "version": 1
+}

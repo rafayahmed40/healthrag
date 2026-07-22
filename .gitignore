@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Environment
+.env
+.env.local
+
+# Benchmark results
+benchmarks/
+!benchmarks/.gitkeep
+
+# Locust temp file
+eval/benchmarks/_locustfile.py
+
+# Logs
+*.log
+logs/
+
+# Docker volumes (local dev only)
+docker-volumes/

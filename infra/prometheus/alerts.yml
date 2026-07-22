@@ -1,0 +1,43 @@
+groups:
+  - name: healthrag_alerts
+    rules:
+      - alert: EvalRecallDrop
+        expr: |
+          (
+            healthrag_eval_recall_at_5
+            - healthrag_eval_recall_at_5 offset 1h
+          ) < -0.015
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Eval recall@5 dropped more than 1.5 points"
+          description: "recall@5 dropped by {{ $value | humanize }} — blocking index swap"
+
+      - alert: EmbedServiceDown
+        expr: up{job="embed-service"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Embed service is down"
+
+      - alert: HighQueryLatency
+        expr: |
+          histogram_quantile(0.95,
+            rate(http_request_duration_seconds_bucket{job="query-api"}[5m])
+          ) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 query latency exceeds 500ms"
+          description: "p95={{ $value | humanizeDuration }}"
+
+      - alert: KafkaConsumerLag
+        expr: kafka_consumer_lag_sum > 10000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kafka consumer lag is high"
